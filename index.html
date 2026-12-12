@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Quote</title>
+<meta name="description" content="Daily Quote: one considered line every day, plus a shuffle for more.">
+<meta name="theme-color" content="#0a0c0e">
+<style>
+  :root{
+    --black:#0a0c0e;
+    --graphite:#151a1f;
+    --steel:#8c96a0;
+    --platinum:#e9ecef;
+    --brass:#b9a06a;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--black)}
+  body{min-height:100vh;min-height:100dvh;color:var(--platinum);font-family:var(--sans);
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 38%,#1b2228 0%,rgba(10,12,14,0) 70%),
+      repeating-linear-gradient(90deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px),
+      var(--black);
+    overflow-x:hidden}
+
+  .dial{position:fixed;left:50%;top:44%;width:min(150vw,150vh,1000px);height:auto;
+    transform:translate(-50%,-50%);opacity:.6;pointer-events:none;z-index:0}
+  .hand{transform-origin:320px 320px;animation:sweep 60s linear infinite}
+  @keyframes sweep{to{transform:rotate(360deg)}}
+
+  .shell{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+    padding:max(18px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom));
+    max-width:860px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .chip{font:500 14px/1 var(--sans);color:var(--platinum);text-decoration:none;
+    padding:10px 16px;border-radius:999px;border:1px solid rgba(185,160,106,.5);
+    background:rgba(21,26,31,.7);transition:background .15s}
+  .chip:hover{background:rgba(44,52,60,.9)}
+  .date{font:400 14px/1.3 var(--sans);color:var(--steel);text-align:right}
+
+  .card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:28px 2px;
+    transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.2,1),filter .5s ease}
+  .card.out{opacity:0;transform:translateY(-10px);filter:blur(5px);transition-duration:.2s}
+  .card.in{opacity:0;transform:translateY(14px);filter:blur(5px);transition:none}
+  .mark{font:400 112px/0.7 var(--serif);color:var(--brass);opacity:.6;height:60px;display:block}
+  blockquote{font:400 clamp(25px,5.4vw,46px)/1.28 var(--serif);max-width:28ch;letter-spacing:-.005em;
+    text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.5);margin-top:6px}
+  .by{margin-top:30px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;
+    font:400 17px/1.3 var(--sans);color:var(--platinum)}
+  .rule{width:28px;height:1px;background:var(--brass)}
+  .theme{font:500 12px/1 var(--sans);color:var(--steel);padding:5px 11px;border-radius:999px;
+    border:1px solid rgba(140,150,160,.4)}
+
+  .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:22px}
+  .btn{font:700 16px/1 var(--sans);min-height:50px;padding:0 30px;border-radius:13px;cursor:pointer;
+    transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+  .btn:focus-visible,.f:focus-visible,.chip:focus-visible{outline:2px solid var(--platinum);outline-offset:3px}
+  .primary{color:var(--black);border:0;
+    background:linear-gradient(180deg,#f3f5f7 0%,#b9c1c8 55%,#8a949d 100%);
+    box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 10px 26px rgba(0,0,0,.45)}
+  .primary:hover{transform:translateY(-2px)}
+  .primary:active{transform:translateY(1px)}
+  .ghost{color:var(--platinum);background:rgba(21,26,31,.6);border:1px solid rgba(185,160,106,.5)}
+  .ghost:hover{background:rgba(44,52,60,.85)}
+  .ghost[hidden]{display:none}
+
+  .filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .f{font:500 13px/1 var(--sans);color:var(--steel);padding:9px 15px;border-radius:999px;cursor:pointer;
+    background:transparent;border:1px solid rgba(140,150,160,.3);transition:color .15s,border-color .15s,background .15s}
+  .f:hover{color:var(--platinum)}
+  .f[aria-pressed="true"]{color:var(--platinum);border-color:var(--brass);background:rgba(185,160,106,.14)}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (prefers-reduced-motion:reduce){
+    .hand{animation:none}
+    .card,.card.out,.card.in{transition:none}
+    .btn{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<svg class="dial" viewBox="0 0 640 640" aria-hidden="true">
+  <circle cx="320" cy="320" r="316" fill="none" stroke="#8c96a0" stroke-opacity=".22"/>
+  <circle cx="320" cy="320" r="300" fill="none" stroke="#8c96a0" stroke-opacity=".35" stroke-width="10" stroke-dasharray="1.2 30.216" transform="rotate(-90 320 320)"/>
+  <circle cx="320" cy="320" r="300" fill="none" stroke="#b9a06a" stroke-opacity=".7" stroke-width="16" stroke-dasharray="2.4 154.68" transform="rotate(-90 320 320)"/>
+  <circle cx="320" cy="320" r="270" fill="none" stroke="#8c96a0" stroke-opacity=".16"/>
+  <circle cx="320" cy="320" r="190" fill="none" stroke="#8c96a0" stroke-opacity=".10"/>
+  <g class="hand" id="hand">
+    <line x1="320" y1="352" x2="320" y2="40" stroke="#b9a06a" stroke-width="1.4"/>
+    <circle cx="320" cy="320" r="5" fill="#b9a06a"/>
+  </g>
+</svg>
+
+<div class="shell">
+  <header>
+    <a class="chip" href="home.html">Home</a>
+    <span class="date" id="date"></span>
+  </header>
+
+  <main class="card" id="card">
+    <span class="mark" aria-hidden="true">&ldquo;</span>
+    <blockquote id="q" aria-live="polite"></blockquote>
+    <p class="by"><span class="rule" aria-hidden="true"></span><span id="a"></span><span class="theme" id="t"></span></p>
+  </main>
+
+  <div class="actions">
+    <button class="btn primary" id="next" type="button">New quote</button>
+    <button class="btn ghost" id="copy" type="button">Copy</button>
+    <button class="btn ghost" id="today" type="button" hidden>Today&rsquo;s quote</button>
+  </div>
+
+  <nav class="filters" id="filters" aria-label="Filter by theme"></nav>
+  <span class="sr" id="status" role="status"></span>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const QUOTES = [
+    { q: 'It is not that we have a short time to live, but that we waste a lot of it.', a: 'Seneca', t: 'Time' },
+    { q: 'While we are postponing, life speeds by.', a: 'Seneca', t: 'Time' },
+    { q: 'Begin at once to live, and count each separate day as a separate life.', a: 'Seneca', t: 'Time' },
+    { q: 'Lost time is never found again.', a: 'Benjamin Franklin', t: 'Time' },
+    { q: 'We suffer more often in imagination than in reality.', a: 'Seneca', t: 'Calm' },
+    { q: 'Very little is needed to make a happy life; it is all within yourself, in your way of thinking.', a: 'Marcus Aurelius', t: 'Calm' },
+    { q: 'Our life is frittered away by detail. Simplify, simplify.', a: 'Henry David Thoreau', t: 'Calm' },
+    { q: 'Hope is the thing with feathers that perches in the soul.', a: 'Emily Dickinson', t: 'Calm' },
+    { q: 'The mind is its own place, and in itself can make a heaven of hell, a hell of heaven.', a: 'John Milton', t: 'Calm' },
+    { q: 'Be kind, for everyone you meet is fighting a hard battle.', a: 'Ian Maclaren', t: 'Calm' },
+    { q: 'A journey of a thousand miles begins with a single step.', a: 'Lao Tzu', t: 'Action' },
+    { q: 'Waste no more time arguing about what a good man should be. Be one.', a: 'Marcus Aurelius', t: 'Action' },
+    { q: 'Nothing great was ever achieved without enthusiasm.', a: 'Ralph Waldo Emerson', t: 'Action' },
+    { q: 'Well done is better than well said.', a: 'Benjamin Franklin', t: 'Action' },
+    { q: 'Knowing is not enough; we must apply.', a: 'Johann Wolfgang von Goethe', t: 'Action' },
+    { q: 'Genius is one percent inspiration and ninety-nine percent perspiration.', a: 'Thomas Edison', t: 'Action' },
+    { q: 'The only way to do great work is to love what you do.', a: 'Steve Jobs', t: 'Action' },
+    { q: 'The best way out is always through.', a: 'Robert Frost', t: 'Courage' },
+    { q: 'He who has a why to live can bear almost any how.', a: 'Friedrich Nietzsche', t: 'Courage' },
+    { q: 'The only thing we have to fear is fear itself.', a: 'Franklin D. Roosevelt', t: 'Courage' },
+    { q: 'Success is to be measured not so much by the position that one has reached in life as by the obstacles which he has overcome.', a: 'Booker T. Washington', t: 'Courage' },
+    { q: 'Fall seven times, stand up eight.', a: 'Japanese proverb', t: 'Courage' },
+    { q: 'Nothing in life is to be feared, it is only to be understood.', a: 'Marie Curie', t: 'Courage' },
+    { q: 'The unexamined life is not worth living.', a: 'Socrates', t: 'Wisdom' },
+    { q: 'What you do speaks so loudly that I cannot hear what you say.', a: 'Ralph Waldo Emerson', t: 'Wisdom' },
+    { q: 'Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.', a: 'Antoine de Saint-Exup\u00e9ry', t: 'Wisdom' },
+    { q: 'The fool doth think he is wise, but the wise man knows himself to be a fool.', a: 'William Shakespeare', t: 'Wisdom' },
+    { q: 'Imagination is more important than knowledge.', a: 'Albert Einstein', t: 'Wisdom' }
+  ];
+  const THEMES = ['All', 'Time', 'Calm', 'Action', 'Courage', 'Wisdom'];
+  const STREAK_KEY = 'dailyquote.streak';
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const $ = id => document.getElementById(id);
+  const card = $('card'), qEl = $('q'), aEl = $('a'), tEl = $('t');
+  const nextBtn = $('next'), copyBtn = $('copy'), todayBtn = $('today');
+  const filtersEl = $('filters'), statusEl = $('status');
+
+  /* ---------- helpers ---------- */
+  const dayNum = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  const todayIndex = () => (dayNum(new Date()) * 7919) % QUOTES.length;
+  function shuffle(a){
+    for (let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /* ---------- streak ---------- */
+  (function bumpStreak(){
+    let s = { last: 0, count: 0 };
+    try { s = JSON.parse(localStorage.getItem(STREAK_KEY)) || s; } catch (e) {}
+    const d = dayNum(new Date());
+    if (s.last !== d){
+      s = { last: d, count: s.last === d - 1 ? s.count + 1 : 1 };
+      try { localStorage.setItem(STREAK_KEY, JSON.stringify(s)); } catch (e) {}
+    }
+  })();
+
+  /* ---------- state ---------- */
+  let filter = 'All', deck = [], cur = -1, isDaily = true, busy = false;
+
+  const pool = () => QUOTES.map((_, i) => i).filter(i => filter === 'All' || QUOTES[i].t === filter);
+  function drawNext(){
+    if (!deck.length){
+      deck = shuffle(pool());
+      if (deck.length > 1 && deck[deck.length - 1] === cur){
+        [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
+      }
+    }
+    return deck.pop();
+  }
+
+  function paint(idx){
+    const item = QUOTES[idx];
+    qEl.textContent = item.q;
+    aEl.textContent = item.a;
+    tEl.textContent = item.t;
+    todayBtn.hidden = isDaily;
+    cur = idx;
+  }
+
+  function show(idx){
+    if (calm){ paint(idx); return; }
+    if (busy) return;
+    busy = true;
+    card.classList.add('out');
+    setTimeout(() => {
+      paint(idx);
+      card.classList.remove('out');
+      card.classList.add('in');
+      requestAnimationFrame(() => requestAnimationFrame(() => { card.classList.remove('in'); busy = false; }));
+    }, 200);
+  }
+
+  function showRandom(){ if (busy) return; isDaily = false; show(drawNext()); }
+  function showToday(){ if (busy) return; isDaily = true; show(todayIndex()); }
+
+  /* ---------- copy ---------- */
+  function copyText(str){
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(str);
+    return new Promise((res, rej) => {
+      const ta = document.createElement('textarea');
+      ta.value = str; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? res() : rej(); } catch (e) { rej(e); }
+      ta.remove();
+    });
+  }
+  let copyTimer = 0;
+  function doCopy(){
+    const item = QUOTES[cur];
+    copyText('\u201c' + item.q + '\u201d \u2014 ' + item.a).then(() => {
+      copyBtn.textContent = 'Copied'; statusEl.textContent = 'Quote copied';
+    }).catch(() => {
+      copyBtn.textContent = 'Copy failed'; statusEl.textContent = 'Could not copy';
+    }).finally(() => {
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1700);
+    });
+  }
+
+  /* ---------- filters ---------- */
+  THEMES.forEach(name => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'f'; b.textContent = name;
+    b.setAttribute('aria-pressed', String(name === filter));
+    b.addEventListener('click', () => {
+      if (busy) return;
+      filter = name; deck = [];
+      filtersEl.querySelectorAll('.f').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      showRandom();
+    });
+    filtersEl.appendChild(b);
+  });
+
+  /* ---------- wiring ---------- */
+  nextBtn.addEventListener('click', showRandom);
+  copyBtn.addEventListener('click', doCopy);
+  todayBtn.addEventListener('click', showToday);
+  window.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('button,a')) return;
+    if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight' || e.code === 'KeyN'){ e.preventDefault(); showRandom(); }
+    else if (e.code === 'KeyC') doCopy();
+    else if (e.code === 'KeyT') showToday();
+  });
+
+  /* ---------- date + dial ---------- */
+  $('date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  const now = new Date();
+  $('hand').style.animationDelay = '-' + (now.getSeconds() + now.getMilliseconds() / 1000).toFixed(2) + 's';
+
+  /* ---------- start ---------- */
+  if (location.hash === '#random'){ isDaily = false; paint(drawNext()); }
+  else { paint(todayIndex()); }
+})();
+</script>
+</body>
+</html>
